@@ -1,0 +1,20 @@
+[project]
+name = "kg-pra"
+version = "0.1.0"
+description = "RDB와 문서를 지식그래프로 옮기는 실습"
+requires-python = ">=3.14"
+dependencies = [
+    "neo4j>=6.4.1",
+    "psycopg[binary]>=3.3.6",
+    "python-dotenv>=1.2.4",
+]
+
+[tool.pytest.ini_options]
+# 실습 폴더의 패키지(shop_kg 등)를 테스트에서 import할 수 있게 한다
+pythonpath = ["practice_01_shop"]
+testpaths = ["practice_01_shop/tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

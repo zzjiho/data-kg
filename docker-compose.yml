@@ -1,0 +1,30 @@
+# 실습용 Postgres와 Neo4j. 접속 정보는 같은 폴더의 .env에서 읽는다
+services:
+  postgres:
+    image: postgres:17
+    container_name: kg-postgres
+    environment:
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: ${PG_DB}
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      # 처음 뜰 때 이 폴더의 SQL을 이름 순서대로 실행한다
+      - ./practice_01_shop/data/init:/docker-entrypoint-initdb.d:ro
+      - kg-pg:/var/lib/postgresql/data
+
+  neo4j:
+    image: neo4j:5-community
+    container_name: kg-neo4j
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER}/${NEO4J_PASSWORD}
+    ports:
+      - "127.0.0.1:7476:7474"  # 브라우저
+      - "127.0.0.1:7689:7687"  # bolt (파이썬 드라이버)
+    volumes:
+      - kg-neo4j:/data
+
+volumes:
+  kg-pg:
+  kg-neo4j:
