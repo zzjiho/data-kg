@@ -1,7 +1,9 @@
 """상담 글 전체를 LLM으로 뽑고 정답표와 비교한다
 
-uv run python -m cs_kg.grade v1    # 결과는 results/v1.json에 저장
+uv run python -m cs_kg.grade v2-haiku          # Claude. 결과는 results/v2-haiku.json에 저장
+uv run python -m cs_kg.grade v2-luna openai    # OpenAI로 비교
 """
+import importlib
 import json
 import os
 import sys
@@ -11,7 +13,10 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 
-from cs_kg.llm import MODEL, extract
+# 두 번째 인자로 openai를 주면 llm_openai.py를 쓴다
+PROVIDER = sys.argv[2] if len(sys.argv) > 2 else "claude"
+_llm = importlib.import_module("cs_kg.llm_openai" if PROVIDER == "openai" else "cs_kg.llm")
+MODEL, extract = _llm.MODEL, _llm.extract
 
 RESULTS_DIR = Path(__file__).parent.parent / "results"
 

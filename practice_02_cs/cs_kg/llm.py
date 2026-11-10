@@ -1,12 +1,12 @@
-"""상담 글 하나에서 상품과 불만을 LLM으로 뽑는다"""
+"""상담 글 하나에서 상품과 불만을 LLM(Claude)으로 뽑고, 찾은 자료로 답을 만든다"""
+import anthropic
 from dotenv import load_dotenv
-from openai import OpenAI
 from pydantic import BaseModel
 
 load_dotenv()
 
-MODEL = "gpt-6-luna"
-client = OpenAI()
+MODEL = "claude-haiku-5-5"
+client = anthropic.Anthropic()
 
 
 class Extracted(BaseModel):
@@ -23,14 +23,28 @@ PROMPT = (
 
 
 def extract(text):
-    response = client.responses.parse(
+    response = client.messages.parse(
         model=MODEL,
-        instructions=PROMPT,
-        input=text,
-        text_format=Extracted,
+        max_tokens=1024,
+        system=PROMPT,
+        messages=[{"role": "user", "content": text}],
+        output_format=Extracted,
+        # 여섯 개 중 고르기라 깊이 생각할 일이 아니다. 생각 토큰도 출력 요금이라 낮춘다
+        output_config={"effort": "low"},
     )
     # 비용 계산용으로 입력, 출력 토큰 수도 같이 돌려준다
-    return response.output_parsed, response.usage
+    return response.parsed_output, response.usage
+
+
+def generate(system, text):
+    """자료와 질문을 받아 사람에게 할 말을 만든다 (8단계 답하기)"""
+    response = client.messages.create(
+        model=MODEL,
+        max_tokens=2048,
+        system=system,
+        messages=[{"role": "user", "content": text}],
+    )
+    return "".join(block.text for block in response.content if block.type == "text")
 
 
 if __name__ == "__main__":

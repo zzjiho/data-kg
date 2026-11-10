@@ -7,7 +7,8 @@ from pathlib import Path
 
 from neo4j import GraphDatabase
 
-from cs_kg.llm import client
+# Claude에는 임베딩 API가 없어서 OpenAI 임베딩을 쓴다
+from cs_kg.llm_openai import client
 
 EMBED_MODEL = "text-embedding-3-small"
 CYPHER_DIR = Path(__file__).parent.parent / "cypher"

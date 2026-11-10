@@ -8,7 +8,7 @@ from pathlib import Path
 
 from neo4j import GraphDatabase
 
-from cs_kg.llm import MODEL, client
+from cs_kg.llm import generate
 
 CYPHER_DIR = Path(__file__).parent.parent / "cypher"
 
@@ -38,12 +38,7 @@ def to_text(records):
 
 def answer(customer_id, question):
     context = to_text(find_records(customer_id))
-    response = client.responses.create(
-        model=MODEL,
-        instructions=PROMPT,
-        input=f"[상담 기록]\n{context}\n\n[질문]\n{question}",
-    )
-    return context, response.output_text
+    return context, generate(PROMPT, f"[상담 기록]\n{context}\n\n[질문]\n{question}")
 
 
 if __name__ == "__main__":

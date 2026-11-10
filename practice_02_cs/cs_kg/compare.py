@@ -9,7 +9,7 @@ from neo4j import GraphDatabase
 
 from cs_kg.answer import to_text
 from cs_kg.embed import embed
-from cs_kg.llm import MODEL, client, extract
+from cs_kg.llm import MODEL, extract, generate
 
 CYPHER_DIR = Path(__file__).parent.parent / "cypher"
 
@@ -29,12 +29,7 @@ def cypher(name):
 
 
 def ask(context):
-    response = client.responses.create(
-        model=MODEL,
-        instructions=PROMPT,
-        input=f"[새 문의]\n{NEW_TICKET}\n\n[자료]\n{context}\n\n[질문]\n{QUESTION}",
-    )
-    return response.output_text
+    return generate(PROMPT, f"[새 문의]\n{NEW_TICKET}\n\n[자료]\n{context}\n\n[질문]\n{QUESTION}")
 
 
 def vector_rag(driver):
