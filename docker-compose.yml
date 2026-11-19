@@ -19,6 +19,8 @@ services:
     container_name: kg-neo4j
     environment:
       NEO4J_AUTH: ${NEO4J_USER}/${NEO4J_PASSWORD}
+      # neo4j-graphrag 가 그래프를 쓸 때 APOC 이 필요하다
+      NEO4J_PLUGINS: '["apoc"]'
     ports:
       - "127.0.0.1:7476:7474"  # 브라우저
       - "127.0.0.1:7689:7687"  # bolt (파이썬 드라이버)

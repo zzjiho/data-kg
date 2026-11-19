@@ -1,0 +1,152 @@
+{
+  "policies": {
+    "2025": {
+      "effective": "2025-01-01",
+      "doc_no": "WP-2025-01",
+      "tent_waterproof_months": 12,
+      "coating_months": 24,
+      "damage_days": 7,
+      "repeat_refund": false
+    },
+    "2026": {
+      "effective": "2026-03-01",
+      "doc_no": "WP-2026-01",
+      "tent_waterproof_months": 24,
+      "coating_months": 18,
+      "damage_days": 10,
+      "repeat_refund": true
+    }
+  },
+  "manuals": [
+    {
+      "product_id": 1,
+      "name": "콜맨 프로 텐트",
+      "model_no": "CM-T001",
+      "capacity": 4,
+      "weight_kg": 7.0,
+      "fly_waterproof_mm": 2000,
+      "floor_waterproof_mm": 3500,
+      "fly_material": "68D 폴리에스터 실리콘 코팅",
+      "floor_material": "150D 폴리에스터 PU 코팅",
+      "pole": "스틸 19mm",
+      "setup_minutes": 10
+    },
+    {
+      "product_id": 2,
+      "name": "콜맨 맥스 텐트",
+      "model_no": "CM-T002",
+      "capacity": 6,
+      "weight_kg": 11.1,
+      "fly_waterproof_mm": 1500,
+      "floor_waterproof_mm": 4000,
+      "fly_material": "68D 폴리에스터 실리콘 코팅",
+      "floor_material": "210D 옥스포드 PU 코팅",
+      "pole": "알루미늄 7001",
+      "setup_minutes": 25
+    },
+    {
+      "product_id": 3,
+      "name": "코베아 클래식 텐트",
+      "model_no": "KV-T003",
+      "capacity": 3,
+      "weight_kg": 5.7,
+      "fly_waterproof_mm": 4000,
+      "floor_waterproof_mm": 6500,
+      "fly_material": "68D 폴리에스터 실리콘 코팅",
+      "floor_material": "210D 옥스포드 PU 코팅",
+      "pole": "알루미늄 7001",
+      "setup_minutes": 15
+    },
+    {
+      "product_id": 4,
+      "name": "콜맨 스탠다드 텐트",
+      "model_no": "CM-T004",
+      "capacity": 3,
+      "weight_kg": 5.6,
+      "fly_waterproof_mm": 3000,
+      "floor_waterproof_mm": 4000,
+      "fly_material": "75D 폴리에스터 PU 코팅",
+      "floor_material": "210D 옥스포드 PU 코팅",
+      "pole": "두랄루민 DAC",
+      "setup_minutes": 10
+    },
+    {
+      "product_id": 5,
+      "name": "콜맨 플러스 텐트",
+      "model_no": "CM-T005",
+      "capacity": 4,
+      "weight_kg": 6.9,
+      "fly_waterproof_mm": 2500,
+      "floor_waterproof_mm": 5000,
+      "fly_material": "40D 나일론 립스탑",
+      "floor_material": "150D 폴리에스터 PU 코팅",
+      "pole": "두랄루민 DAC",
+      "setup_minutes": 25
+    },
+    {
+      "product_id": 6,
+      "name": "코베아 프로 텐트",
+      "model_no": "KV-T006",
+      "capacity": 4,
+      "weight_kg": 7.5,
+      "fly_waterproof_mm": 2500,
+      "floor_waterproof_mm": 3500,
+      "fly_material": "75D 폴리에스터 PU 코팅",
+      "floor_material": "210D 옥스포드 PU 코팅",
+      "pole": "두랄루민 DAC",
+      "setup_minutes": 15
+    },
+    {
+      "product_id": 7,
+      "name": "코베아 스탠다드 텐트",
+      "model_no": "KV-T007",
+      "capacity": 3,
+      "weight_kg": 5.9,
+      "fly_waterproof_mm": 3000,
+      "floor_waterproof_mm": 5500,
+      "fly_material": "40D 나일론 립스탑",
+      "floor_material": "150D 폴리에스터 PU 코팅",
+      "pole": "두랄루민 DAC",
+      "setup_minutes": 25
+    },
+    {
+      "product_id": 8,
+      "name": "스노우피크 에어 텐트",
+      "model_no": "SP-T008",
+      "capacity": 2,
+      "weight_kg": 3.6,
+      "fly_waterproof_mm": 3800,
+      "floor_waterproof_mm": 6800,
+      "fly_material": "68D 폴리에스터 실리콘 코팅",
+      "floor_material": "210D 옥스포드 PU 코팅",
+      "pole": "두랄루민 DAC",
+      "setup_minutes": 10
+    },
+    {
+      "product_id": 9,
+      "name": "스노우피크 맥스 텐트",
+      "model_no": "SP-T009",
+      "capacity": 6,
+      "weight_kg": 9.6,
+      "fly_waterproof_mm": 4800,
+      "floor_waterproof_mm": 7800,
+      "fly_material": "40D 나일론 립스탑",
+      "floor_material": "210D 옥스포드 PU 코팅",
+      "pole": "스틸 19mm",
+      "setup_minutes": 20
+    },
+    {
+      "product_id": 10,
+      "name": "코베아 미니 텐트",
+      "model_no": "KV-T010",
+      "capacity": 2,
+      "weight_kg": 4.0,
+      "fly_waterproof_mm": 4000,
+      "floor_waterproof_mm": 7000,
+      "fly_material": "75D 폴리에스터 PU 코팅",
+      "floor_material": "210D 옥스포드 PU 코팅",
+      "pole": "스틸 19mm",
+      "setup_minutes": 20
+    }
+  ]
+}

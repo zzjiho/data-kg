@@ -4,11 +4,12 @@ version = "0.1.0"
 description = "RDB와 문서를 지식그래프로 옮기는 실습"
 requires-python = ">=3.14"
 dependencies = [
-    "anthropic>=2.6.0",
     "neo4j>=6.4.1",
+    "neo4j-graphrag[anthropic,openai]>=1.24.0",
     "openai>=3.46.0",
     "psycopg[binary]>=3.3.6",
     "python-dotenv>=1.2.4",
+    "reportlab>=5.1.0",
 ]
 
 [tool.pytest.ini_options]
