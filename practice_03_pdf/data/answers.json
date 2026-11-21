@@ -6,7 +6,111 @@
       "tent_waterproof_months": 12,
       "coating_months": 24,
       "damage_days": 7,
-      "repeat_refund": false
+      "repeat_refund": false,
+      "rules": [
+        {
+          "product_type": "텐트",
+          "problem": "방수 불량",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "텐트",
+          "problem": "지퍼 고장",
+          "period_months": 6,
+          "period_days": null
+        },
+        {
+          "product_type": "침낭",
+          "problem": "지퍼 고장",
+          "period_months": 6,
+          "period_days": null
+        },
+        {
+          "product_type": "캠핑의자",
+          "problem": "프레임 휨",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "랜턴",
+          "problem": "점등 불량",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "프라이팬",
+          "problem": "코팅 벗겨짐",
+          "period_months": 24,
+          "period_days": null
+        },
+        {
+          "product_type": "냄비",
+          "problem": "코팅 벗겨짐",
+          "period_months": 24,
+          "period_days": null
+        },
+        {
+          "product_type": "프라이팬",
+          "problem": "손잡이 흔들림",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "냄비",
+          "problem": "손잡이 흔들림",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "원두",
+          "problem": "변질",
+          "period_months": null,
+          "period_days": null
+        },
+        {
+          "product_type": "캡슐",
+          "problem": "변질",
+          "period_months": null,
+          "period_days": null
+        },
+        {
+          "product_type": "드리퍼",
+          "problem": "파손",
+          "period_months": null,
+          "period_days": null
+        },
+        {
+          "product_type": "요가매트",
+          "problem": "표면 들뜸",
+          "period_months": 6,
+          "period_days": null
+        },
+        {
+          "product_type": "덤벨",
+          "problem": "코팅 벗겨짐",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "공통",
+          "problem": "파손",
+          "period_months": null,
+          "period_days": 7
+        },
+        {
+          "product_type": "공통",
+          "problem": "구성품 누락",
+          "period_months": null,
+          "period_days": 14
+        },
+        {
+          "product_type": "공통",
+          "problem": "배송 지연",
+          "period_months": null,
+          "period_days": 7
+        }
+      ]
     },
     "2026": {
       "effective": "2026-03-01",
@@ -14,7 +118,111 @@
       "tent_waterproof_months": 24,
       "coating_months": 18,
       "damage_days": 10,
-      "repeat_refund": true
+      "repeat_refund": true,
+      "rules": [
+        {
+          "product_type": "텐트",
+          "problem": "방수 불량",
+          "period_months": 24,
+          "period_days": null
+        },
+        {
+          "product_type": "텐트",
+          "problem": "지퍼 고장",
+          "period_months": 6,
+          "period_days": null
+        },
+        {
+          "product_type": "침낭",
+          "problem": "지퍼 고장",
+          "period_months": 6,
+          "period_days": null
+        },
+        {
+          "product_type": "캠핑의자",
+          "problem": "프레임 휨",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "랜턴",
+          "problem": "점등 불량",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "프라이팬",
+          "problem": "코팅 벗겨짐",
+          "period_months": 18,
+          "period_days": null
+        },
+        {
+          "product_type": "냄비",
+          "problem": "코팅 벗겨짐",
+          "period_months": 18,
+          "period_days": null
+        },
+        {
+          "product_type": "프라이팬",
+          "problem": "손잡이 흔들림",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "냄비",
+          "problem": "손잡이 흔들림",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "원두",
+          "problem": "변질",
+          "period_months": null,
+          "period_days": null
+        },
+        {
+          "product_type": "캡슐",
+          "problem": "변질",
+          "period_months": null,
+          "period_days": null
+        },
+        {
+          "product_type": "드리퍼",
+          "problem": "파손",
+          "period_months": null,
+          "period_days": null
+        },
+        {
+          "product_type": "요가매트",
+          "problem": "표면 들뜸",
+          "period_months": 6,
+          "period_days": null
+        },
+        {
+          "product_type": "덤벨",
+          "problem": "코팅 벗겨짐",
+          "period_months": 12,
+          "period_days": null
+        },
+        {
+          "product_type": "공통",
+          "problem": "파손",
+          "period_months": null,
+          "period_days": 10
+        },
+        {
+          "product_type": "공통",
+          "problem": "구성품 누락",
+          "period_months": null,
+          "period_days": 14
+        },
+        {
+          "product_type": "공통",
+          "problem": "배송 지연",
+          "period_months": null,
+          "period_days": 7
+        }
+      ]
     }
   },
   "manuals": [

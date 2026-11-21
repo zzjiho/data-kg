@@ -1,4 +1,6 @@
-"""보증 정책 2개 판과 텐트 사용설명서 10종을 PDF로, 채점용 정답을 answers.json으로 만든다"""
+"""
+pdf 생성을 한다.
+보증 정책 2개 판과 텐트 사용설명서 10종을 PDF로, 채점용 정답을 answers.json으로 만든다"""
 import json
 import os
 import random
@@ -7,6 +9,7 @@ from pathlib import Path
 
 import psycopg
 from dotenv import load_dotenv
+from reportlab import rl_config
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
@@ -15,6 +18,8 @@ from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 random.seed(3)
+# 만든 시각이 PDF 에 들어가면 다시 만들 때마다 해시가 바뀌어 build 가 내용이 같은 문서도 다시 넣는다
+rl_config.invariant = 1
 
 # 이미지가 아닌 CID 폰트로 써야 PDF에서 한글 텍스트를 다시 뽑을 수 있다
 FONT = "HYGothic-Medium"
@@ -181,6 +186,32 @@ def policy_story(year, v):
     return s
 
 
+def policy_answers(v):
+    """그래프에 들어가야 할 판별 보증 규칙"""
+    # PDF 표가 아니라 그래프 모양으로 적는다. '프라이팬, 냄비' 한 줄은 둘로 나누고 '파손 (배송 중)' 은 파손으로
+    rules = [
+        ("텐트", "방수 불량", v["tent_waterproof_months"], None),
+        ("텐트", "지퍼 고장", 6, None),
+        ("침낭", "지퍼 고장", 6, None),
+        ("캠핑의자", "프레임 휨", 12, None),
+        ("랜턴", "점등 불량", 12, None),
+        ("프라이팬", "코팅 벗겨짐", v["coating_months"], None),
+        ("냄비", "코팅 벗겨짐", v["coating_months"], None),
+        ("프라이팬", "손잡이 흔들림", 12, None),
+        ("냄비", "손잡이 흔들림", 12, None),
+        # 기간이 '유통기한 안', '제6장 공통 기준' 처럼 숫자가 아니라 규칙이 있는지만 본다
+        ("원두", "변질", None, None),
+        ("캡슐", "변질", None, None),
+        ("드리퍼", "파손", None, None),
+        ("요가매트", "표면 들뜸", 6, None),
+        ("덤벨", "코팅 벗겨짐", 12, None),
+        ("공통", "파손", None, v["damage_days"]),
+        ("공통", "구성품 누락", None, 14),
+        ("공통", "배송 지연", None, 7),
+    ]
+    return [{"product_type": t, "problem": p, "period_months": m, "period_days": d} for t, p, m, d in rules]
+
+
 def tent_spec(product_id, brand, name):
     variant = name.split()[1]
     capacity = {"미니": 2, "에어": 2, "스탠다드": 3, "클래식": 3, "프로": 4, "플러스": 4, "맥스": 6}[variant]
@@ -283,7 +314,7 @@ def main():
     for year, v in VERSIONS.items():
         build(OUT_DIR / f"warranty_policy_{year}.pdf", policy_story(year, v),
               f"{COMPANY} 보증 정책 {year}년판", v["doc_no"])
-        answers["policies"][year] = {**v, "effective": v["effective"].isoformat()}
+        answers["policies"][year] = {**v, "effective": v["effective"].isoformat(), "rules": policy_answers(v)}
 
     for product_id, brand, name in fetch_tents():
         spec = tent_spec(product_id, brand, name)
