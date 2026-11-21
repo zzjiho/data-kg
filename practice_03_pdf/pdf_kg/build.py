@@ -1,9 +1,14 @@
 """PDF를 neo4j-graphrag로 읽어 그래프에 넣는다. 같은 파일을 다시 넣어도 결과가 같다
 
-uv run python -m pdf_kg.build                    # data/pdfs 아래 전부
-uv run python -m pdf_kg.build data/pdfs/a.pdf    # 골라서
+1. 파일, schema, 모델로 해시를 잰다
+2. 그래프에 같은 해시가 있으면 건너뛴다 (unchanged)
+3. 다르면 옛 노드를 지운다 (공유하는 '텐트' 같은 건 남긴다)
+4. neo4j-graphrag로 넣는다 (설계도를 주고, 실패하면 멈춘다)
+5. 끝까지 성공하면 해시를 남긴다
+
 """
 import asyncio
+import copy
 import hashlib
 import json
 import os
@@ -39,7 +44,10 @@ POLICY_SCHEMA = {
          "properties": [{"name": "name", "type": "STRING"},
                         {"name": "version", "type": "STRING", "description": "예: 2026"},
                         {"name": "effective_date", "type": "STRING", "description": "시행일, YYYY-MM-DD"}]},
-        {"label": "WarrantyRule", "description": "표의 한 줄. 어떤 상품의 어떤 불만을 얼마 동안 어떻게 처리하는지",
+        # '표의 한 줄' 이라고 적었더니 '프라이팬, 냄비' 같은 줄에서 상품 하나만 뽑아 규칙 4개가 두 번 다 빠졌다
+        {"label": "WarrantyRule", "description": "상품 종류 하나와 불만 하나에 대한 보증 규칙. "
+                                                  "표 한 칸에 상품이 여럿이면('프라이팬, 냄비') 상품마다 따로 만든다. "
+                                                  "보증 기간이 숫자가 아니어도('유통기한 안') 규칙은 만들고 기간은 비운다",
          "properties": [{"name": "name", "type": "STRING", "description": "예: 2026 텐트 방수 불량"},
                         {"name": "period_months", "type": "INTEGER", "description": "보증 기간을 개월로. 일 단위면 비움"},
                         {"name": "period_days", "type": "INTEGER", "description": "신고 기한이 일 단위일 때"},
@@ -59,8 +67,30 @@ POLICY_SCHEMA = {
     "additional_patterns": False,
 }
 
+# 사양은 비교만 하고 거쳐 갈 일이 없어서 전부 속성이다. 실습 1 의 Product 와 섞이지 않게 Tent 로 받는다
+MANUAL_SCHEMA = {
+    "node_types": [
+        {"label": "Tent", "description": "사용설명서가 설명하는 텐트 한 종류",
+         "properties": [{"name": "name", "type": "STRING", "description": "설명서 제목의 상품 이름. 예: 콜맨 맥스 텐트"},
+                        {"name": "model_no", "type": "STRING", "description": "예: CM-T002"},
+                        {"name": "capacity", "type": "INTEGER", "description": "수용 인원"},
+                        {"name": "weight_kg", "type": "FLOAT"},
+                        {"name": "fly_waterproof_mm", "type": "INTEGER", "description": "플라이 방수 등급, mm 숫자만"},
+                        {"name": "floor_waterproof_mm", "type": "INTEGER", "description": "바닥 방수 등급, mm 숫자만"},
+                        {"name": "fly_material", "type": "STRING"},
+                        {"name": "floor_material", "type": "STRING"},
+                        {"name": "pole", "type": "STRING", "description": "폴 소재"},
+                        {"name": "setup_minutes", "type": "INTEGER", "description": "설치 시간, 분"}]},
+    ],
+    "relationship_types": [],
+    "patterns": [],
+    "additional_node_types": False,
+    "additional_relationship_types": False,
+    "additional_patterns": False,
+}
+
 # 파일 이름 앞부분으로 문서 종류를 고른다
-SCHEMAS = {"warranty_policy": POLICY_SCHEMA}
+SCHEMAS = {"warranty_policy": POLICY_SCHEMA, "manual": MANUAL_SCHEMA}
 
 
 class MeteredAnthropicLLM(AnthropicLLM):
@@ -79,8 +109,12 @@ class MeteredAnthropicLLM(AnthropicLLM):
         return response
 
 
-def file_hash(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def build_hash(path, schema):
+    """파일, 설계도, 모델 중 하나라도 바뀌면 달라진다"""
+    h = hashlib.sha256(path.read_bytes())
+    h.update(json.dumps(schema, ensure_ascii=False, sort_keys=True).encode())
+    h.update(MODEL.encode())
+    return h.hexdigest()
 
 
 def doc_type(path):
@@ -110,20 +144,21 @@ def delete_document(driver, source):
     """, source=source)
 
 
-async def build_one(driver, llm, embedder, path):
+async def build_one(driver, llm, embedder, path, force=False):
     kind = doc_type(path)
     if kind is None:
         return {"file": path.name, "status": "skipped", "reason": "설계도 없는 문서 종류"}
 
-    source, sha = path.name, file_hash(path)
+    source, sha = path.name, build_hash(path, SCHEMAS[kind])
     exists, old_sha = stored_hash(driver, source)
-    if exists and old_sha == sha:
+    if exists and old_sha == sha and not force:
         return {"file": source, "status": "unchanged"}
     if exists:
         delete_document(driver, source)
 
     pipeline = SimpleKGPipeline(
-        llm=llm, driver=driver, embedder=embedder, schema=SCHEMAS[kind], from_file=True,
+        # 라이브러리가 넘긴 dict 안의 patterns 를 자기 객체로 바꿔 놓아, 다음 파일의 해시가 깨지지 않게 복사본을 준다
+        llm=llm, driver=driver, embedder=embedder, schema=copy.deepcopy(SCHEMAS[kind]), from_file=True,
         # 기본값 IGNORE 는 추출에 실패한 청크를 조용히 건너뛰어서, 규칙이 빠져도 알 수 없다
         on_error="RAISE",
     )
@@ -142,7 +177,7 @@ async def build_one(driver, llm, embedder, path):
     }
 
 
-async def main(paths):
+async def main(paths, force=False):
     llm = MeteredAnthropicLLM(
         model_name=MODEL,
         # 라이브러리가 응답 첫 블록을 글자로 가정해서, 생각 블록이 먼저 오지 않게 끈다
@@ -155,7 +190,7 @@ async def main(paths):
     with GraphDatabase.driver(os.environ["NEO4J_URI"], auth=auth) as driver:
         for path in paths:
             try:
-                result = await build_one(driver, llm, embedder, path)
+                result = await build_one(driver, llm, embedder, path, force)
             except Exception as e:
                 result = {"file": path.name, "status": "failed", "error": f"{type(e).__name__}: {e}"}
             results.append(result)
@@ -174,5 +209,7 @@ async def main(paths):
 
 
 if __name__ == "__main__":
-    targets = [Path(p) for p in sys.argv[1:]] or sorted(PDF_DIR.glob("*.pdf"))
-    asyncio.run(main(targets))
+    # --force: 해시가 같아도 다시 넣는다. LLM 결과가 매번 다른지 여러 번 재 볼 때 쓴다
+    args = [a for a in sys.argv[1:] if a != "--force"]
+    targets = [Path(p) for p in args] or sorted(PDF_DIR.glob("*.pdf"))
+    asyncio.run(main(targets, force="--force" in sys.argv))
