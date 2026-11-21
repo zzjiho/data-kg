@@ -92,6 +92,26 @@ MANUAL_SCHEMA = {
 # 파일 이름 앞부분으로 문서 종류를 고른다
 SCHEMAS = {"warranty_policy": POLICY_SCHEMA, "manual": MANUAL_SCHEMA}
 
+# 라이브러리는 PDF 글만 보고 노드를 새로 만들어서, 실습 1, 2 의 같은 대상에 직접 잇는다.
+# 문서를 다시 넣으면 옛 노드와 함께 다리도 지워지니 build 할 때마다 다시 돌린다
+LINK_QUERIES = {
+    "Tent→Product": """
+        MATCH (t:Tent)
+        MATCH (p:Product {name: t.name})
+        MERGE (t)-[:SAME_AS]->(p)
+        RETURN count(*) AS linked""",
+    "ProductType→Category": """
+        MATCH (t:ProductType)
+        MATCH (c:Category {name: t.name})
+        MERGE (t)-[:SAME_AS]->(c)
+        RETURN count(*) AS linked""",
+    "Problem→Issue": """
+        MATCH (pr:Problem)
+        MATCH (i:Issue {name: pr.name})
+        MERGE (pr)-[:SAME_AS]->(i)
+        RETURN count(*) AS linked""",
+}
+
 
 class MeteredAnthropicLLM(AnthropicLLM):
     """호출마다 토큰 수를 더해 둔다"""
@@ -142,6 +162,10 @@ def delete_document(driver, source):
         OPTIONAL MATCH (c:Chunk)-[:FROM_DOCUMENT]->(d)
         DETACH DELETE c, d
     """, source=source)
+
+
+def link(driver):
+    return {pair: driver.execute_query(query).records[0]["linked"] for pair, query in LINK_QUERIES.items()}
 
 
 async def build_one(driver, llm, embedder, path, force=False):
@@ -195,10 +219,12 @@ async def main(paths, force=False):
                 result = {"file": path.name, "status": "failed", "error": f"{type(e).__name__}: {e}"}
             results.append(result)
             print(json.dumps(result, ensure_ascii=False))
+        links = link(driver)
+        print("다리", json.dumps(links, ensure_ascii=False))
 
     usd = (llm.input_tokens * PRICE["input"] + llm.output_tokens * PRICE["output"]) / 1_000_000
     summary = {"model": MODEL, "input_tokens": llm.input_tokens, "output_tokens": llm.output_tokens,
-               "usd": round(usd, 4), "krw": round(usd * KRW_PER_USD, 1), "results": results}
+               "usd": round(usd, 4), "krw": round(usd * KRW_PER_USD, 1), "results": results, "links": links}
     RUNS_DIR.mkdir(exist_ok=True)
     out = RUNS_DIR / f"build_{datetime.now():%Y%m%d_%H%M%S}.json"
     out.write_text(json.dumps(summary, ensure_ascii=False, indent=2))
