@@ -19,3 +19,13 @@ FOR (p:Product) REQUIRE p.id IS UNIQUE;
 
 CREATE CONSTRAINT category_id IF NOT EXISTS
 FOR (c:Category) REQUIRE c.id IS UNIQUE;
+
+// 실습 4에서 덧붙인 열. 회원 ID와 모델 번호는 겹치면 안 되고, 전화번호는 AS 링킹에서 고객을 찾는 열쇠라 인덱스를 건다
+CREATE CONSTRAINT customer_member_id IF NOT EXISTS
+FOR (c:Customer) REQUIRE c.member_id IS UNIQUE;
+
+CREATE CONSTRAINT product_model_no IF NOT EXISTS
+FOR (p:Product) REQUIRE p.model_no IS UNIQUE;
+
+CREATE INDEX customer_phone IF NOT EXISTS
+FOR (c:Customer) ON (c.phone);
