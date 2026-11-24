@@ -356,7 +356,7 @@ def main():
     duplicated = write_xlsx(rows, products, customers, DATA_DIR / "excel" / "as_records.xlsx")
     answers = {
         "today": TODAY.isoformat(),
-        "records": [{k: (v.isoformat() if isinstance(v, date) else v) for k, v in r.items() if k not in ("note", "handled")}
+        "records": [{k: (v.isoformat() if isinstance(v, date) else v) for k, v in r.items() if k != "note"}
                     for r in rows],
         "duplicated": duplicated,
         "attention_customers": sorted(attention),
