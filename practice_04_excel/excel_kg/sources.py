@@ -9,6 +9,7 @@ from excel_kg.link import link, read_graph
 from kg_common.source import TableSource
 
 ANSWERS = Path(__file__).parent.parent / "data" / "answers.json"
+JUDGE = Path(__file__).parent.parent / "cypher" / "judge.cypher"
 AS = ("ASRecord", "as_no")
 # (관계, 이을 노드, 표에서 대상 값을 담은 열, 어떤 단서로 찾았는지 담은 열)
 LINKS = [
@@ -30,6 +31,13 @@ def plain(value):
 class ASRecords(TableSource):
     name = "as_records"
     code_files = [clean_module.__file__, link_module.__file__, __file__]
+    # 판정 결과를 AS 노드에 써 두면 다음 질문(실습 5 의 '정책 밖 환불로 나간 돈')이 쿼리 한 줄이 된다.
+    # 정책(실습 3)이 바뀌면 결과도 바뀌어서, 넣을 때 한 번이 아니라 빌드할 때마다 다시 판정한다
+    links = {"정책 판정": "CALL () {\n" + JUDGE.read_text() + """}
+        MATCH (a:ASRecord {as_no: as_no})
+        SET a.should = should,
+            a.policy_ok = CASE WHEN should IN ['사람 확인', '규칙 없음'] THEN null ELSE should = a.decision END
+        RETURN count(*) AS linked"""}
 
     async def load(self, path, ctx):
         records, _, clean_problems = clean(path)
