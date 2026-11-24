@@ -30,6 +30,8 @@ class Context:
 def build_hash(path, source):
     """파일이나 소스 설정 중 하나라도 바뀌면 달라진다"""
     h = hashlib.sha256(path.read_bytes())
+    for name in source.companions:
+        h.update((path.parent / name).read_bytes())
     h.update(source.fingerprint().encode())
     return h.hexdigest()
 
@@ -88,8 +90,7 @@ async def build_one(ctx, source, path, force):
 
 
 def link(driver, sources):
-    return {name: driver.execute_query(query).records[0]["linked"]
-            for source in sources for name, query in source.links.items()}
+    return {name: count for source in sources for name, count in source.relink(driver).items()}
 
 
 async def build(sources, paths, runs_dir, force=False):
@@ -99,8 +100,11 @@ async def build(sources, paths, runs_dir, force=False):
         ctx = Context(driver, llm, embedder)
         for path in paths:
             source = next((s for s in sources if s.matches(path)), None)
+            owner = next((s for s in sources if path.name in s.companions), None)
             try:
-                if source is None:
+                if owner is not None:
+                    result = {"file": path.name, "status": "companion", "of": owner.name}
+                elif source is None:
                     result = {"file": path.name, "status": "skipped", "reason": "맞는 소스가 없는 파일"}
                 else:
                     result = await build_one(ctx, source, path, force)

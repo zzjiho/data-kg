@@ -15,6 +15,8 @@ class Source:
     name = ""
     # 이 소스의 노드를 기존 그래프에 잇는 쿼리. MERGE 라 매번 돌려도 같고, 이은 개수를 linked 로 돌려준다
     links: dict[str, str] = {}
+    # 같이 읽어야 하는 옆 파일 이름. 따로 넣지 않고, 이 파일이 바뀌어도 본 파일을 다시 넣는다
+    companions: list[str] = []
 
     def matches(self, path):
         return path.name.startswith(self.name)
@@ -22,6 +24,10 @@ class Source:
     def fingerprint(self):
         """파일 말고도 결과를 바꾸는 설정. 바뀌면 파일이 그대로여도 다시 넣는다"""
         return ""
+
+    def relink(self, driver):
+        """기존 그래프에 잇는다. 상대 노드가 다른 실습에서 지워졌다 다시 생길 수 있어서 빌드할 때마다 돈다"""
+        return {name: driver.execute_query(query).records[0]["linked"] for name, query in self.links.items()}
 
     async def load(self, path, ctx):
         """그래프에 넣는다. dict 를 돌려주면 실행 기록에 같이 남는다 (예: 고치지 못한 행)"""
@@ -74,6 +80,17 @@ class TableSource(Source):
         for f in self.code_files:
             h.update(Path(f).read_bytes())
         return h.hexdigest()
+
+    def write_nodes(self, driver, path, label, key, rows):
+        """[{key, props}] 를 노드로 만들고 문서에 붙인다"""
+        driver.execute_query(f"""
+            MATCH (d:Document {{source: $source}})
+            UNWIND $rows AS row
+            MERGE (n:{label} {{{key}: row.key}})
+            SET n += row.props
+            MERGE (n)-[:FROM_DOCUMENT]->(d)
+        """, source=path.name, rows=rows)
+        return len(rows)
 
     def create_document(self, driver, path):
         # 다시 넣을 때 pipeline.delete_document 가 이 문서에 붙은 노드만 골라 지운다
