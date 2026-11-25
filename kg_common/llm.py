@@ -16,12 +16,18 @@ class MeteredAnthropicLLM(AnthropicLLM):
         self.input_tokens = 0
         self.output_tokens = 0
 
-    async def ainvoke(self, *args, **kwargs):
-        response = await super().ainvoke(*args, **kwargs)
+    def _count(self, response):
         if response.usage:
             self.input_tokens += response.usage.request_tokens or 0
             self.output_tokens += response.usage.response_tokens or 0
         return response
+
+    async def ainvoke(self, *args, **kwargs):
+        return self._count(await super().ainvoke(*args, **kwargs))
+
+    # 검색기(Text2Cypher 등)는 동기 호출을 쓴다
+    def invoke(self, *args, **kwargs):
+        return self._count(super().invoke(*args, **kwargs))
 
 
 def make_llm():
