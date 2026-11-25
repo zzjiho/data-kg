@@ -22,7 +22,7 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["kg_common"]
 # 실습 패키지(shop_kg, log_kg 등)도 IDE 와 어느 폴더에서든 import 되게, 개발 설치 때 각 실습 폴더를 경로에 넣는다
-dev-mode-dirs = [".", "practice_01_shop", "practice_02_cs", "practice_03_pdf", "practice_04_excel", "practice_05_log"]
+dev-mode-dirs = [".", "practice_01_shop", "practice_02_cs", "practice_03_pdf", "practice_04_excel", "practice_05_log", "practice_06_retrieval"]
 
 [tool.pytest.ini_options]
 # 실습 폴더의 패키지(shop_kg 등)를 테스트에서 import할 수 있게 한다
