@@ -22,6 +22,8 @@ TOP = 10
 RRF_K = 60
 # 전문 검색(Lucene)에서 특별한 뜻이 있는 글자. 질문의 '?' 가 와일드카드로 읽히지 않게 앞에 \ 를 붙인다
 LUCENE_SPECIAL = re.compile(r'([+\-&|!(){}\[\]^"~*?:\\/])')
+# 질문에 적힌 정책 판. "2026판", "2026년판", "2026 보증"
+EDITION = re.compile(r"(20\d\d)\s*(년판|판|보증)")
 
 
 def fulltext(driver, question):
@@ -66,10 +68,16 @@ def ranking(scores):
     return [i for i, _ in sorted(scores.items(), key=lambda x: (-x[1], x[0]))]
 
 
+def filter_edition(question, order):
+    """메타데이터 필터링: 질문에 판이 적혀 있으면 그 판 청크만 남긴다. 두 판은 글이 거의 같아 검색으로는 못 가린다"""
+    year = EDITION.search(question)
+    return [i for i in order if i.startswith(year[1])] if year else order
+
+
 def search(driver, question, how="rrf"):
     ft, vec = fulltext(driver, question), vector(driver, question)
     merged = {"naive": naive, "linear": linear, "rrf": rrf}[how](ft, vec)
-    return ranking(merged)
+    return filter_edition(question, ranking(merged))
 
 
 def rank_of(order, gold):
@@ -86,6 +94,7 @@ def main():
                       "naive": ranking(naive(ft, vec)), "linear": ranking(linear(ft, vec)), "rrf": ranking(rrf(ft, vec))}
             print(f"{qid} [{q['split']}] {q['question']}  (정답 {', '.join(sorted(gold))})")
             for name, order in orders.items():
+                order = filter_edition(q["question"], order)
                 r = rank_of(order, gold)
                 print(f"   {name:<8} 정답 순위 {r or '없음':<3}  상위 3: {order[:3]}")
 
