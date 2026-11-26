@@ -1,6 +1,8 @@
 """그래프 추출에 쓰는 LLM 과 임베딩. 호출마다 토큰을 세어 비용을 낸다"""
 from neo4j_graphrag.embeddings import OpenAIEmbeddings
 from neo4j_graphrag.llm import AnthropicLLM
+from neo4j_graphrag.llm.types import ToolCall, ToolCallResponse
+from neo4j_graphrag.message_history import MessageHistory
 
 MODEL = "claude-haiku-5-5"
 # 100만 토큰당 달러. 프롬프트 10만 토큰 이하 기준 (platform.claude.com 가격표, 2026-11)
@@ -28,6 +30,26 @@ class MeteredAnthropicLLM(AnthropicLLM):
     # 검색기(Text2Cypher 등)는 동기 호출을 쓴다
     def invoke(self, *args, **kwargs):
         return self._count(super().invoke(*args, **kwargs))
+
+    def invoke_with_tools(self, input, tools, message_history=None, system_instruction=None):
+        """tool calling: 도구 목록을 주면 LLM이 부를 도구와 인자를 고른다. 라이브러리의 AnthropicLLM에는 없어서 직접 넣는다"""
+        if isinstance(message_history, MessageHistory):
+            message_history = message_history.messages
+        response = self.client.messages.create(
+            model=self.model_name,
+            system=system_instruction or self.anthropic.omit,
+            messages=self.get_messages(input, message_history),
+            tools=[{"name": t.get_name(), "description": t.get_description(), "input_schema": t.get_parameters()}
+                   for t in tools],
+            **self.model_params,
+        )
+        self.input_tokens += response.usage.input_tokens
+        self.output_tokens += response.usage.output_tokens
+        return ToolCallResponse(
+            tool_calls=[ToolCall(name=b.name, arguments=b.input) for b in response.content if b.type == "tool_use"],
+            content="".join(b.text for b in response.content if b.type == "text") or None,
+        )
+
 
 
 def make_llm():
