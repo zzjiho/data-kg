@@ -5,8 +5,13 @@ from neo4j_graphrag.llm.types import ToolCall, ToolCallResponse
 from neo4j_graphrag.message_history import MessageHistory
 
 MODEL = "claude-haiku-5-5"
-# 100만 토큰당 달러. 프롬프트 10만 토큰 이하 기준 (platform.claude.com 가격표, 2026-11)
-PRICE = {"input": 0.10, "output": 0.50}
+# LLM as judge 는 답을 쓰는 모델과 다른, 더 강한 모델로 둔다. 같은 모델이면 자기 답을 후하게 채점할 수 있다
+JUDGE_MODEL = "claude-sonnet-5-5"
+# 100만 토큰당 달러. Haiku 는 프롬프트 10만 토큰 이하 기준 (platform.claude.com 가격표, 2026-11)
+PRICE = {"claude-haiku-5-5": {"input": 0.10, "output": 0.50},
+         "claude-sonnet-5-5": {"input": 2.00, "output": 10.00}}
+# 라이브러리가 응답 첫 블록을 글자로 가정해서, 생각 블록이 먼저 오지 않게 끈다. 끄는 값이 모델마다 다르다
+THINKING_OFF = {"claude-haiku-5-5": {"type": "disabled"}, "claude-sonnet-5-5": {"type": "between_tools"}}
 KRW_PER_USD = 1400
 
 
@@ -51,19 +56,15 @@ class MeteredAnthropicLLM(AnthropicLLM):
         )
 
 
-
-def make_llm():
-    return MeteredAnthropicLLM(
-        model_name=MODEL,
-        # 라이브러리가 응답 첫 블록을 글자로 가정해서, 생각 블록이 먼저 오지 않게 끈다
-        model_params={"max_tokens": 8000, "thinking": {"type": "disabled"}},
-    )
+def make_llm(model=MODEL):
+    return MeteredAnthropicLLM(model_name=model, model_params={"max_tokens": 8000, "thinking": THINKING_OFF[model]})
 
 
 def make_embedder():
     return OpenAIEmbeddings(model="text-embedding-3-small")
 
 
-def cost(input_tokens, output_tokens):
-    usd = (input_tokens * PRICE["input"] + output_tokens * PRICE["output"]) / 1_000_000
+def cost(input_tokens, output_tokens, model=MODEL):
+    price = PRICE[model]
+    usd = (input_tokens * price["input"] + output_tokens * price["output"]) / 1_000_000
     return {"usd": round(usd, 4), "krw": round(usd * KRW_PER_USD, 1)}
