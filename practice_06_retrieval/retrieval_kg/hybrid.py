@@ -1,4 +1,4 @@
-"""Hybrid 검색: 정책 조각(Section)을 전문 검색과 벡터 검색으로 각각 찾고, 두 순위를 합친다
+"""Hybrid 검색: 정책 청크(Section)를 전문 검색과 벡터 검색으로 각각 찾고, 두 순위를 합친다
 
 합치는 방법 세 가지를 비교한다.
 - naive: neo4j-graphrag HybridRetriever 기본값. 검색마다 점수를 1등 점수로 나눠 0~1로 맞춘 뒤 둘 중 큰 값
@@ -16,7 +16,7 @@ from kg_common.runtime import connect
 
 BASE = Path(__file__).parent.parent
 QUESTIONS = BASE / "data" / "questions.json"
-# 질문마다 1등으로 나와야 하는 조각. 판을 안 정한 질문은 두 판 다 정답으로 본다
+# 질문마다 1등으로 나와야 하는 청크. 판을 안 정한 질문은 두 판 다 정답으로 본다
 GOLD = {3: {"2026-7.3"}, 10: {"2026-2.1", "2025-2.1"}, 11: {"2026-제6장"}}
 TOP = 10
 RRF_K = 60

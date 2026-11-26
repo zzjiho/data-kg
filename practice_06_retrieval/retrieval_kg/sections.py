@@ -1,7 +1,7 @@
 """보증 정책 PDF를 조항 단위로 잘라 Section 노드로 넣는다
 
 실습 3은 PDF 하나를 Chunk 하나로 넣어서, 검색하면 정책 전체가 통째로 나온다.
-꺼내기에서는 찾은 조각이 곧 답의 근거라서 제목(제N장, N.N, 부록)을 기준으로 자른다.
+꺼내기에서는 찾은 청크가 곧 답의 근거라서 제목(제N장, N.N, 부록)을 기준으로 자른다.
 
 uv run python -m retrieval_kg.sections
 """
@@ -28,7 +28,7 @@ def read_lines(path):
 
 
 def split_sections(lines, version):
-    """제목 줄에서 새 조각을 시작한다. 표지(제1장 앞)는 버린다"""
+    """제목 줄에서 새 청크를 시작한다. 표지(제1장 앞)는 버린다"""
     sections, current, chapter = [], None, 0
     for line in lines:
         number = None
